@@ -4,7 +4,19 @@ dotenv.config({
     path: './.env'
 })
 import connectDB from './db/index.js';
-connectDB();
+connectDB()
+.then(() => {
+    const server = app.listen(process.env.PORT || 8000, () => {
+        console.log(`Server is running at port: ${process.env.PORT}`);
+    });
+    server.on("error", (error) => {
+        console.log("SERVER ERROR: ", error);
+        process.exit(1);
+    })
+})
+.catch((err) => {
+    console.log("MONGODB connection failed !!! ", err);
+})
 
 /*
 // approach 1 to connect DB

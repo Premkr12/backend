@@ -157,8 +157,8 @@ const logoutUser = asyncHandler(async(req, res) => {
     User.findByIdAndUpdate(
         req.user._id,
         {
-            $set: {
-                refreshToken: undefined
+            $unset: {
+                refreshToken: 1 // this removes the field from document
             }
         },
         {
@@ -180,7 +180,7 @@ const logoutUser = asyncHandler(async(req, res) => {
 })
 
 const refreshAccessToken = asyncHandler(async(req, res) => {
-    const incomingRefrshToken = req.cookies.refreshToken || req.body.refreshToken
+    const incomingRefrshToken = req.cookies?.refreshToken || req.body?.refreshToken
 
     if(!incomingRefrshToken){
         throw new ApiError(401, "Unauthorized request")
@@ -192,7 +192,7 @@ const refreshAccessToken = asyncHandler(async(req, res) => {
             process.env.REFRESH_TOKEN_SECRET
         )
     
-        const user = User.findById(decodedToken?._id)
+        const user = await User.findById(decodedToken?._id)
     
         if(!user){
             throw new ApiError(401, "Invalid Refresh Token")
@@ -207,7 +207,7 @@ const refreshAccessToken = asyncHandler(async(req, res) => {
             secure: true
         }
     
-        const {accessToken, newRefreshToken} = await generateAccessAndRefereshToken(user._id)
+        const {accessToken, refreshToken: newRefreshToken} = await generateAccessAndRefereshToken(user._id)
     
         return res
         .status(200)
@@ -402,7 +402,7 @@ const getUserChannelProfile = asyncHandler(async(req, res) => {
     }
 
     return res
-    .srart(200)
+    .status(200)
     .json(
         new ApiResponse(200, channel[0], "User channel fetched successfully")
     )
